@@ -272,6 +272,41 @@ margin-bottom: 1.5rem;
 min-width: 0;
 }
 
+.compat-persons-grid {
+display: grid;
+grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+align-items: center;
+gap: 0.75rem;
+margin-bottom: 1.5rem;
+}
+
+.swap-persons-wrap {
+display: flex;
+align-items: center;
+justify-content: center;
+}
+
+.btn-swap-persons {
+display: inline-flex;
+align-items: center;
+justify-content: center;
+width: 34px;
+height: 34px;
+background: var(--bg-ink);
+border: 1px solid var(--border-line);
+border-radius: 50%;
+color: var(--text-muted);
+font-size: 0.8rem;
+cursor: pointer;
+transition: all 0.2s ease;
+}
+
+.btn-swap-persons:hover {
+border-color: var(--border-gold);
+color: var(--gold-400);
+background: var(--bg-elevated);
+}
+
 .form-grid-3 {
 display: grid;
 grid-template-columns: 1.25fr 1fr 0.85fr;
@@ -658,7 +693,33 @@ border: 1px solid var(--border-line);
 border-radius: 8px;
 padding: 1.35rem 1.5rem;
 text-align: left;
+margin-bottom: 1.25rem;
+}
+
+.soulmate-box {
+border-color: var(--border-gold);
 margin-bottom: 1.6rem;
+}
+
+.soulmate-desc strong {
+color: var(--gold-400);
+font-weight: 500;
+}
+
+.soulmate-dates-chips {
+display: flex;
+flex-wrap: wrap;
+gap: 0.5rem;
+margin-top: 0.85rem;
+}
+
+.soulmate-date-chip {
+color: var(--gold-400);
+border-color: var(--border-gold);
+}
+
+.soulmate-date-chip:hover {
+background: var(--gold-dim);
 }
 
 .analysis-title {
@@ -851,8 +912,13 @@ padding: 1.25rem 1rem 2.75rem;
 
 .form-grid-2,
 .form-grid-3,
+.compat-persons-grid,
 .compare-cards-grid {
     grid-template-columns: 1fr;
+}
+
+.btn-swap-persons {
+    transform: rotate(90deg);
 }
 
 .stats-grid {

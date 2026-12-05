@@ -377,6 +377,22 @@ function calculateSoloMoon(shouldScroll = true) {
     document.getElementById('solo-age').textContent = dict.daysUnit(moon.age);
     document.getElementById('solo-description').textContent = moon.phaseInfo.desc;
 
+    const counterpart = findComplementarySoulmateDates(moon);
+    document.getElementById('solo-soulmate-desc').innerHTML = dict.soulmateMatchDesc(
+        counterpart.targetPhaseName,
+        counterpart.targetIllum
+    );
+    const datesContainer = document.getElementById('solo-soulmate-dates');
+    datesContainer.innerHTML = '';
+    counterpart.sampleDates.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'history-chip soulmate-date-chip';
+        btn.textContent = item.formatted;
+        btn.onclick = () => compareWithSampleDate(item.iso);
+        datesContainer.appendChild(btn);
+    });
+
     const canvas = document.getElementById('solo-moon-canvas');
     renderMoonOnCanvas(canvas, moon.phase);
 
@@ -410,81 +426,45 @@ function fillCelebrity(name, date) {
     }
 }
 
-function calculateCompatibility(shouldScroll = true) {
+function compareWithSampleDate(targetIsoDate) {
     const dict = I18N[currentLang];
-    const d1 = document.getElementById('p1-date').value;
-    const t1 = document.getElementById('p1-time').value;
-    const d2 = document.getElementById('p2-date').value;
-    const t2 = document.getElementById('p2-time').value;
-    const n1 = document.getElementById('p1-name').value.trim() || dict.defaultSoul1;
-    const n2 = document.getElementById('p2-name').value.trim() || dict.defaultSoul2;
+    const soloDate = document.getElementById('solo-date').value;
+    const soloTime = document.getElementById('solo-time').value;
+    const soloName = document.getElementById('solo-name').value.trim();
 
-    if (!d1 || !d2) {
-        showToast(dict.toastEnterBothDates);
-        return;
+    if (soloDate) {
+        document.getElementById('p1-name').value = soloName || dict.defaultYou;
+        document.getElementById('p1-date').value = soloDate;
+        document.getElementById('p1-time').value = soloTime;
     }
 
-    const m1 = getMoonData(d1, t1);
-    const m2 = getMoonData(d2, t2);
-    const analysis = analyzeMoonCompatibility(m1, m2);
+    document.getElementById('p2-name').value = '';
+    document.getElementById('p2-date').value = targetIsoDate;
+    document.getElementById('p2-time').value = '';
 
-    currentCompatData = {
-        p1: { ...m1, name: n1 },
-        p2: { ...m2, name: n2 },
-        analysis
-    };
+    switchMode('compat');
+    if (document.getElementById('p1-date').value) {
+        calculateCompatibility(true);
+    }
+}
 
-    document.getElementById('compat-score').textContent = `${analysis.score}%`;
-    document.getElementById('compat-title').textContent = analysis.title;
-    document.getElementById('compat-description').textContent = analysis.desc;
+function swapCompatPersons() {
+    const dict = I18N[currentLang];
+    const p1Name = document.getElementById('p1-name');
+    const p1Date = document.getElementById('p1-date');
+    const p1Time = document.getElementById('p1-time');
+    const p2Name = document.getElementById('p2-name');
+    const p2Date = document.getElementById('p2-date');
+    const p2Time = document.getElementById('p2-time');
 
-    document.getElementById('res-p1-name').textContent = `${n1} (${m1.formattedDate})`;
-    document.getElementById('res-p1-phase').textContent = m1.phaseInfo.name;
-    document.getElementById('res-p1-illum').textContent = `${m1.illumination}%`;
-    document.getElementById('res-p1-sun-zodiac').textContent = `${m1.sunZodiac.symbol} ${m1.sunZodiac.name}`;
-    document.getElementById('res-p1-moon-zodiac').textContent = `${m1.moonZodiac.symbol} ${m1.moonZodiac.name}`;
+    [p1Name.value, p2Name.value] = [p2Name.value, p1Name.value];
+    [p1Date.value, p2Date.value] = [p2Date.value, p1Date.value];
+    [p1Time.value, p2Time.value] = [p2Time.value, p1Time.value];
 
-    document.getElementById('res-p2-name').textContent = `${n2} (${m2.formattedDate})`;
-    document.getElementById('res-p2-phase').textContent = m2.phaseInfo.name;
-    document.getElementById('res-p2-illum').textContent = `${m2.illumination}%`;
-    document.getElementById('res-p2-sun-zodiac').textContent = `${m2.sunZodiac.symbol} ${m2.sunZodiac.name}`;
-    document.getElementById('res-p2-moon-zodiac').textContent = `${m2.moonZodiac.symbol} ${m2.moonZodiac.name}`;
+    showToast(dict.toastPersonsSwapped);
 
-    const c1 = document.getElementById('compat-moon1-canvas');
-    const c2 = document.getElementById('compat-moon2-canvas');
-    renderMoonOnCanvas(c1, m1.phase);
-    renderMoonOnCanvas(c2, m2.phase);
-
-    updateUrlParams('compat', {
-        n1: document.getElementById('p1-name').value.trim(),
-        d1,
-        t1,
-        n2: document.getElementById('p2-name').value.trim(),
-        d2,
-        t2
-    });
-    saveHistoryItem('compat', {
-        n1: document.getElementById('p1-name').value.trim(),
-        d1,
-        t1,
-        n2: document.getElementById('p2-name').value.trim(),
-        d2,
-        t2
-    });
-
-    const resDiv = document.getElementById('compat-result');
-    resDiv.classList.remove('hidden');
-
-    if (shouldScroll) {
-        const spread = window.innerWidth < 640 ? 64 : 85;
-        document.getElementById('moon1-wrapper').style.transform = `translateX(-${spread}px)`;
-        document.getElementById('moon2-wrapper').style.transform = `translateX(${spread}px)`;
-        resDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-
-        isMoonsMerged = false;
-        setTimeout(() => {
-            setMoonMergeState(true);
-        }, 420);
+    if (p1Date.value && p2Date.value) {
+        calculateCompatibility(false);
     }
 }
 

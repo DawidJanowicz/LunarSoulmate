@@ -186,3 +186,50 @@ function getLiveMoonStatus() {
 
     return { moon, nextEvent };
 }
+
+function findComplementarySoulmateDates(userMoon) {
+    const targetPhase = (userMoon.phase + 0.5) % 1;
+    const targetIllum = Math.max(0, Math.min(100, 100 - userMoon.illumination));
+    const phases = I18N[currentLang].phases;
+    const targetPhaseInfo = phases.find(p => targetPhase >= p.min && targetPhase < p.max) || phases[0];
+
+    const sampleYears = [1995, 1998, 2001, 2003];
+    const sampleDates = [];
+
+    sampleYears.forEach((year, idx) => {
+        const startMonth = (idx * 3) + 1;
+        let bestDate = null;
+        let bestDiff = 999;
+
+        for (let dayOffset = 0; dayOffset < 35; dayOffset++) {
+            const d = new Date(Date.UTC(year, startMonth - 1, 1 + dayOffset, 12, 0, 0));
+            const yyyy = d.getUTCFullYear();
+            const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+            const dd = String(d.getUTCDate()).padStart(2, '0');
+            const iso = `${yyyy}-${mm}-${dd}`;
+            const candidate = getMoonData(iso);
+
+            let diff = Math.abs(candidate.phase - targetPhase);
+            if (diff > 0.5) diff = 1 - diff;
+
+            if (diff < bestDiff) {
+                bestDiff = diff;
+                bestDate = {
+                    iso,
+                    formatted: `${dd}.${mm}.${yyyy}`
+                };
+            }
+        }
+
+        if (bestDate) {
+            sampleDates.push(bestDate);
+        }
+    });
+
+    return {
+        targetPhase,
+        targetIllum,
+        targetPhaseName: targetPhaseInfo.name,
+        sampleDates
+    };
+}
