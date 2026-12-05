@@ -26,9 +26,7 @@
         <div class="top-bar">
             <div class="lang-select-wrapper">
                 <i class="fa-solid fa-globe lang-globe-icon" aria-hidden="true"></i>
-                <select id="lang-select" class="lang-select" aria-label="Language selector" onchange="setLanguage(this.value)">
-                    <!-- Populated automatically from I18N keys in js/translations.js -->
-                </select>
+                <select id="lang-select" class="lang-select" aria-label="Language selector" onchange="setLanguage(this.value)"></select>
                 <i class="fa-solid fa-chevron-down lang-chevron-icon" aria-hidden="true"></i>
             </div>
         </div>
@@ -150,6 +148,30 @@
                 </div>
 
                 <div class="result-actions">
+                    <button type="button" onclick="downloadStory('solo')" class="btn-outline">
+                        <i class="fa-solid fa-download"></i>
+                        <span data-i18n="btnDownloadStory">Save Story Card (1080×1920)</span>
+                    </button>
+                    <button type="button" onclick="copyShareLink('solo')" class="btn-outline">
+                        <i class="fa-solid fa-link"></i>
+                        <span data-i18n="btnCopyLink">Copy Result Link</span>
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <main id="section-compat" class="hidden">
+            <div class="editorial-card">
+                <div class="celeb-section">
+                    <div class="celeb-header">
+                        <span class="field-label" data-i18n="celebLabel">Quick compare with a public figure:</span>
+                        <button type="button" id="btn-reshuffle-celebs" class="btn-icon-ghost" onclick="reshuffleCelebrities()" aria-label="Reshuffle public figures">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                    </div>
+                    <div id="celeb-chips-container" class="celeb-chips"></div>
+                </div>
+
                 <div class="compat-persons-grid">
                     <div class="person-box">
                         <div class="person-box-header" data-i18n="person1Header">01 / First Person</div>
@@ -178,6 +200,97 @@
                             </div>
                         </div>
                     </div>
+                </div>
+
+                <button type="button" onclick="calculateCompatibility()" class="btn-primary">
+                    <span data-i18n="btnCompareMoons">Compare Two Moon Discs</span>
+                </button>
+
+                <div id="compat-history-section" class="history-section hidden">
+                    <div class="history-header">
+                        <span class="history-label" data-i18n="recentChecksLabel">Recent checks:</span>
+                        <button type="button" class="btn-text-ghost" onclick="clearHistory('compat')" data-i18n="btnClearHistory">Clear</button>
+                    </div>
+                    <div id="compat-history-list" class="history-chips"></div>
+                </div>
+            </div>
+
+            <div id="compat-result" class="hidden editorial-card result-card">
+                <span class="result-kicker" data-i18n="resonanceLabel">Resonance Coefficient</span>
+                <div id="compat-score" class="compat-score-num">98%</div>
+                <h2 id="compat-title" class="compat-subtitle">Complementary Full Moon</h2>
+
+                <div class="moon-merge-container">
+                    <div class="orbit-ring"></div>
+                    <div id="moon1-wrapper" class="moon-wrapper">
+                        <canvas id="compat-canvas-1" width="200" height="200" class="compat-moon-canvas"></canvas>
+                    </div>
+                    <div id="moon2-wrapper" class="moon-wrapper screen-blend">
+                        <canvas id="compat-canvas-2" width="200" height="200" class="compat-moon-canvas"></canvas>
+                    </div>
+                </div>
+
+                <div class="toggle-merge-wrap">
+                    <button type="button" onclick="toggleMoonMergeAnimation()" class="btn-small-ghost">
+                        <i class="fa-solid fa-arrows-left-right"></i>
+                        <span data-i18n="btnToggleMerge">Separate / Merge Discs</span>
+                    </button>
+                </div>
+
+                <div class="compare-cards-grid">
+                    <div class="compare-card">
+                        <div id="res-p1-name" class="compare-card-name">Person 1</div>
+                        <div id="res-p1-phase" class="compare-card-phase">Waxing Crescent</div>
+                        <div class="compare-rows">
+                            <div class="compare-row">
+                                <span class="compare-row-label" data-i18n="rowIllum">Disc illumination:</span>
+                                <span id="res-p1-illum" class="compare-row-val">24%</span>
+                            </div>
+                            <div class="compare-row">
+                                <span class="compare-row-label" data-i18n="rowSunSign">Sun Sign:</span>
+                                <span id="res-p1-sun" class="compare-row-val gold">♌ Leo</span>
+                            </div>
+                            <div class="compare-row">
+                                <span class="compare-row-label" data-i18n="rowMoonSign">Moon Sign:</span>
+                                <span id="res-p1-moon" class="compare-row-val gold">♏ Scorpio</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="compare-card">
+                        <div id="res-p2-name" class="compare-card-name">Person 2</div>
+                        <div id="res-p2-phase" class="compare-card-phase">Waning Gibbous</div>
+                        <div class="compare-rows">
+                            <div class="compare-row">
+                                <span class="compare-row-label" data-i18n="rowIllum">Disc illumination:</span>
+                                <span id="res-p2-illum" class="compare-row-val">76%</span>
+                            </div>
+                            <div class="compare-row">
+                                <span class="compare-row-label" data-i18n="rowSunSign">Sun Sign:</span>
+                                <span id="res-p2-sun" class="compare-row-val gold">♋ Cancer</span>
+                            </div>
+                            <div class="compare-row">
+                                <span class="compare-row-label" data-i18n="rowMoonSign">Moon Sign:</span>
+                                <span id="res-p2-moon" class="compare-row-val gold">♓ Pisces</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="analysis-box">
+                    <h3 class="analysis-title" data-i18n="relAnalysisTitle">Relationship Analysis</h3>
+                    <p id="compat-desc" class="analysis-text">Compatibility description...</p>
+                </div>
+
+                <div class="result-actions">
+                    <button type="button" onclick="downloadStory('compat')" class="btn-outline">
+                        <i class="fa-solid fa-download"></i>
+                        <span data-i18n="btnDownloadStory">Save Story Card (1080×1920)</span>
+                    </button>
+                    <button type="button" onclick="copyShareLink('compat')" class="btn-outline">
+                        <i class="fa-solid fa-link"></i>
+                        <span data-i18n="btnCopyLink">Copy Result Link</span>
+                    </button>
                 </div>
             </div>
         </main>

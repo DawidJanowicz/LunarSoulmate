@@ -1,10 +1,3 @@
-// ============================================================================
-// PUBLIC FIGURES POOL
-// How to add more celebrities / public figures:
-// Add a new object to the PUBLIC_FIGURES array below using the exact format:
-// { name: "Full Name", date: "YYYY-MM-DD" },
-// On every page load, the app randomly selects 6 figures from this pool.
-// ============================================================================
 const PUBLIC_FIGURES = [
     { name: "Taylor Swift", date: "1989-12-13" },
     { name: "Pedro Pascal", date: "1975-04-02" },
@@ -163,7 +156,7 @@ function reshuffleCelebrities() {
     const btn = document.getElementById('btn-reshuffle-celebs');
     if (btn) {
         btn.classList.remove('spinning');
-        void btn.offsetWidth; // trigger reflow to restart rotation
+        void btn.offsetWidth;
         btn.classList.add('spinning');
     }
     renderRandomCelebrityChips();
@@ -406,6 +399,68 @@ function calculateSoloMoon(shouldScroll = true) {
     }
 }
 
+function calculateCompatibility(shouldScroll = true) {
+    const dict = I18N[currentLang];
+    const d1 = document.getElementById('p1-date').value;
+    const t1 = document.getElementById('p1-time').value;
+    const d2 = document.getElementById('p2-date').value;
+    const t2 = document.getElementById('p2-time').value;
+    const rawN1 = document.getElementById('p1-name').value.trim();
+    const rawN2 = document.getElementById('p2-name').value.trim();
+    const n1 = rawN1 || dict.defaultSoul1;
+    const n2 = rawN2 || dict.defaultSoul2;
+
+    if (!d1 || !d2) {
+        showToast(dict.toastEnterBothDates);
+        return;
+    }
+
+    const m1 = getMoonData(d1, t1);
+    const m2 = getMoonData(d2, t2);
+    const analysis = analyzeMoonCompatibility(m1, m2);
+
+    currentCompatData = {
+        p1: { ...m1, name: n1 },
+        p2: { ...m2, name: n2 },
+        analysis
+    };
+
+    document.getElementById('compat-score').textContent = `${analysis.score}%`;
+    document.getElementById('compat-title').textContent = analysis.title;
+    document.getElementById('compat-desc').textContent = analysis.desc;
+
+    document.getElementById('res-p1-name').textContent = `${n1} (${m1.formattedDate})`;
+    document.getElementById('res-p1-phase').textContent = m1.phaseInfo.name;
+    document.getElementById('res-p1-illum').textContent = `${m1.illumination}%`;
+    document.getElementById('res-p1-sun').textContent = `${m1.sunZodiac.symbol} ${m1.sunZodiac.name}`;
+    document.getElementById('res-p1-moon').textContent = `${m1.moonZodiac.symbol} ${m1.moonZodiac.name}`;
+
+    document.getElementById('res-p2-name').textContent = `${n2} (${m2.formattedDate})`;
+    document.getElementById('res-p2-phase').textContent = m2.phaseInfo.name;
+    document.getElementById('res-p2-illum').textContent = `${m2.illumination}%`;
+    document.getElementById('res-p2-sun').textContent = `${m2.sunZodiac.symbol} ${m2.sunZodiac.name}`;
+    document.getElementById('res-p2-moon').textContent = `${m2.moonZodiac.symbol} ${m2.moonZodiac.name}`;
+
+    renderMoonOnCanvas(document.getElementById('compat-canvas-1'), m1.phase);
+    renderMoonOnCanvas(document.getElementById('compat-canvas-2'), m2.phase);
+
+    updateUrlParams('compat', { n1: rawN1, d1, t1, n2: rawN2, d2, t2 });
+    saveHistoryItem('compat', { n1: rawN1, d1, t1, n2: rawN2, d2, t2 });
+
+    const resDiv = document.getElementById('compat-result');
+    resDiv.classList.remove('hidden');
+
+    if (shouldScroll) {
+        setMoonMergeState(false);
+        setTimeout(() => {
+            setMoonMergeState(true);
+        }, 450);
+        resDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } else {
+        setMoonMergeState(true);
+    }
+}
+
 function fillCelebrity(name, date) {
     const dict = I18N[currentLang];
     document.getElementById('p2-name').value = name;
@@ -508,7 +563,6 @@ function updateUrlParams(mode, data) {
 
         window.history.replaceState({}, '', url.toString());
     } catch (e) {
-        // Ignore if opened via restricted file:// protocol
     }
 }
 
