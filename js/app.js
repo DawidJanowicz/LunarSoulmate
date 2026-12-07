@@ -831,17 +831,46 @@ function downloadStory(mode) {
     ctx.font = '400 24px "Plus Jakarta Sans", sans-serif';
     ctx.fillText(dict.storyFooter, W / 2, 1810);
 
-    try {
-        const dataUrl = canvas.toDataURL('image/png');
-        const link = document.createElement('a');
-        link.download = mode === 'solo' ? dict.storyFileSolo : dict.storyFileCompat;
-        link.href = dataUrl;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        showToast(dict.toastStorySaved);
-    } catch (err) {
-        showToast(dict.toastStoryError);
+    const fileName = mode === 'solo' ? dict.storyFileSolo : dict.storyFileCompat;
+
+    const fallbackDownload = () => {
+        try {
+            const dataUrl = canvas.toDataURL('image/png');
+            const link = document.createElement('a');
+            link.download = fileName;
+            link.href = dataUrl;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast(dict.toastStorySaved);
+        } catch (err) {
+            showToast(dict.toastStoryError);
+        }
+    };
+
+    if (navigator.canShare && typeof canvas.toBlob === 'function') {
+        canvas.toBlob(async (blob) => {
+            if (!blob) {
+                fallbackDownload();
+                return;
+            }
+            const file = new File([blob], fileName, { type: 'image/png' });
+            if (navigator.canShare({ files: [file] })) {
+                try {
+                    await navigator.share({
+                        files: [file],
+                        title: 'Lunar Soulmate'
+                    });
+                    showToast(dict.toastStoryShared);
+                    return;
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                }
+            }
+            fallbackDownload();
+        }, 'image/png');
+    } else {
+        fallbackDownload();
     }
 }
 
@@ -917,4 +946,28 @@ window.onload = function () {
         document.getElementById('solo-date').value = '1999-07-28';
         document.getElementById('p1-date').value = '1999-07-28';
     }
+
+    ['solo-name', 'solo-date', 'solo-time'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    calculateSoloMoon();
+                }
+            });
+        }
+    });
+
+    ['p1-name', 'p1-date', 'p1-time', 'p2-name', 'p2-date', 'p2-time'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    calculateCompatibility();
+                }
+            });
+        }
+    });
 };

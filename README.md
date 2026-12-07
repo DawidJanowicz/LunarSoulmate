@@ -13,8 +13,8 @@ Built with vanilla HTML, CSS, and JavaScript. No frameworks, build tools, or ext
 * **Moon Compatibility (Synastry)**: Compares two birth dates (and optional times) with a quick person-swap button, animates the merging of both lunar discs on screen, and generates a compatibility score and description.
 * **Recent Checks History**: Stores up to 5 recent lookups locally in `localStorage` for both solo and compatibility modes, letting users revisit previous dates with one click or clear their history.
 * **Featured Public Figures**: Randomly selects 6 public figures from a larger built-in pool on load, with a quick reshuffle button for instant comparison.
-* **Shareable Result Links**: Encodes calculation inputs into URL query parameters (`?mode=solo` or `?mode=compat`) so results can be copied and shared via a single link.
-* **Story Card Export**: Renders a high-resolution (`1080x1920`) PNG summary card directly via HTML5 Canvas, ready to download and share.
+* **Shareable Result Links**: Encodes calculation inputs into URL query parameters (`?mode=solo` or `?mode=compat`) so results can be copied and shared via a single link, complete with Open Graph metadata and custom Moon favicon.
+* **Story Card Export & Mobile Sharing**: Renders a high-resolution (`1080x1920`) PNG summary card directly via HTML5 Canvas, supporting native mobile sharing (`Web Share API`) with automatic PNG download fallback on desktop.
 * **Automatic Language Detection & Dropdown**: Detects the browser's preferred language on load (*defaults to English, switches to Polish when detected*) and renders a clean dropdown selector in the header populated directly from the translation dictionary.
 
 ---
@@ -23,7 +23,7 @@ Built with vanilla HTML, CSS, and JavaScript. No frameworks, build tools, or ext
 
 ```text
 LunarSoulmate/
-├── index.html          # Main markup and layout
+├── index.html          # Main markup, metadata, and layout
 ├── style.css           # Responsive styles and theme variables
 └── js/
     ├── translations.js # Language dictionaries and localization logic
